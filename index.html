@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarmoq asoslari - Yakuniy Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .text-center {
+            text-align: center;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #submit-btn {
+            background-color: #2ecc71;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+        #submit-btn:hover {
+            background-color: #27ae60;
+        }
+        .hidden {
+            display: none;
+        }
+        .question-card {
+            background: #f9f9f9;
+            border-left: 5px solid #3498db;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .option-label {
+            display: block;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .option-label:hover {
+            background-color: #eef2f5;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        #result-container {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f8f5;
+            border: 2px solid #2ecc71;
+            border-radius: 10px;
+        }
+        #score-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .file-separator {
+            background-color: #2c3e50;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            margin: 30px 0 15px 0;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Tarmoq asoslari (Barcha 3 ta qism)</h1>
+    
+    <div id="start-screen" class="text-center">
+        <p>Barcha 66 ta savol yuklandi. Testni boshlash uchun tugmani bosing.</p>
+        <button id="start-btn">Начать тест</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="questions-container"></div>
+        <button id="submit-btn">Завершить тест</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <div id="result-container">
+            <h2>Тест завершен!</h2>
+            <p id="score-text"></p>
+            <button onclick="location.reload()">Пройти заново</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Все 66 вопросов из трех файлов
+    const questionsData = [
+        // ================= TARMOQ-1 =================
+        {
+            file: "Tarmoq asoslari 1-qism",
+            question: "1. Quyidagilardan qaysi biri 'Unicast' uzatish usulining aniq misoliga yaqin?",
+            options: ["Sinfdagi barcha o'quvchilar bir vaqtning o'zida o'z fikrini aytayotgani", "Televideniyeda jonli efir berilayotgani", "O'qituvchi faqat bitta o'quvchiga shaxsiy savol berayotgani", "Maktab direktori butun maktabga nutq so'zlayotgani"], correctIndex: 2
+        },
+        {
+            question: "2. QoS texnologiyasining asosiy vazifasi nimadan iborat?",
+            options: ["DDoS hujumlarini to'xtatish", "Uskunalarni zaxiralash", "Trafikni shifrlash", "Trafikka ustuvorlik berish va kechikishni kamaytirish"], correctIndex: 3
+        },
+        {
+            question: "3. OSI modelida dekapsulyatsiya jarayonida qaysi tartib to'g'ri?",
+            options: ["Bitlar → Kadr → Paket → Segment → Ma'lumotlar", "Segment → Bitlar → Kadr → Paket → Ma'lumotlar", "Bitlar → Kadr → Segment → Paket → Ma'lumotlar", "Ma'lumotlar → Segment → Paket → Kadr → Bitlar"], correctIndex: 0
+        },
+        {
+            question: "4. Qaysi IEEE 802.11 versiyasi eng yuqori uzatish tezligini taqdim etadi?",
+            options: ["802.11ax", "802.11n", "802.11g", "802.11be"], correctIndex: 3
+        },
+        {
+            question: "5. Tarmoq diagrammasi qanday vaziyatlarda muhim rol o'ynaydi?",
+            options: ["Faqat router IP manzilini sozlashda", "1 va 3 (Yangi kabel liniyalarini yotqizishda, Serverlarni jismoniy joylashtirishda)", "Faqat VLAN segmentlarini aniqlashda", "1 va 4"], correctIndex: 1
+        },
+        {
+            question: "6. Traceroute vositasi yordamida nima aniqlab bo'lmaydi?",
+            options: ["Har bir yo'l tugunining javob vaqti", "Serverning DNS yozuvlari", "Yo'l tugunlari soni", "Paketning marshrutdagi yo'nalishi"], correctIndex: 1
+        },
+        {
+            question: "7. Ikkita bino o'rtasida uzoq masofali aloqa uchun qaysi antenna turi ishlatiladi?",
+            options: ["Omnidirectional", "Patch antennasi", "Parabolik", "Directional"], correctIndex: 3
+        },
+        {
+            question: "8. TCP/IP modelining nechta qatlami bor?",
+            options: ["7", "6", "5", "4"], correctIndex: 3
+        },
+        {
+            question: "9. SOHO Architecture ning asosiy kamchiligi nima?",
+            options: ["Cheklangan ulanish imkoniyatlari va kam funksiyalar.", "Yo'naltirish imkoniyatlari cheklanmagan.", "Faqat korporativ tarmoqlar uchun ishlatilishi.", "Tarmoqni oson boshqarish."], correctIndex: 0
+        },
+        {
+            question: "10. tcpdump qanday turdagi dastur hisoblanadi?",
+            options: ["Veb-brauzer", "Buyruq qatori yordamida ishlaydigan paketlarni ushlash vositasi", "Grafik interfeysga ega dastur", "Tarmoq simulyatori"], correctIndex: 1
+        },
+        {
+            question: "11. UTP kabeli bilan taqqoslaganda optik tolali kabelning asosiy ustunligi nimada?",
+            options: ["Yig'ish qulayligi", "Katta masofaga yuqori tezlikda uzatish", "Elektr signalining yaxshiroq sifatda o'tishi", "Narxining pastligi"], correctIndex: 1
+        },
+        {
+            question: "12. Traceroute vositasi nima uchun ishlatiladi?",
+            options: ["DNS yozuvlarini tekshirish", "Paket qaysi marshrut orqali o'tganini aniqlash", "IP-manzilni MAC-ga o'tkazish", "Tarmoq tezligini o'lchash"], correctIndex: 1
+        },
+        {
+            question: "13. Quyidagi vositalardan qaysi biri asosan tarmoqdagi paketlarni real vaqt rejimida tahlil qilish uchun ishlatiladi?",
+            options: ["ipconfig", "Wireshark", "traceroute", "ping"], correctIndex: 1
+        },
+        {
+            question: "14. Past kechikish va yuqori tezlikni ta'minlovchi ulanish turi qaysi?",
+            options: ["Sun'iy yo'ldosh", "DSL", "4G/5G", "Fiber Optic"], correctIndex: 3
+        },
+        {
+            question: "15. TCP protokoli qanday vazifalarni bajaradi?",
+            options: ["Faoliyatni kuzatish", "tarmoqlarda ishonchli va to'liq ma'lumot uzatilishini ta'minlaydi", "Ma'lumotlarni shifrlash", "Foydalanuvchi ma'lumotlarini saqlaydi"], correctIndex: 1
+        },
+        {
+            question: "16. Qaysi tarmoq simulyatori real Cisco operatsion tizimidan foydalangan holda murakkab tarmoqlarni yaratish imkonini beradi?",
+            options: ["Veyon", "eNSP", "Cisco Packet Tracer", "GNS3"], correctIndex: 2
+        },
+        {
+            question: "17. Wi-Fi ulanish jarayonining birinchi bosqichi qaysi?",
+            options: ["Assotsiatsiya", "IP olish", "Autentifikatsiya", "Skanerlash"], correctIndex: 3
+        },
+        {
+            question: "18. Quyidagilardan qaysi biri Layer 3 kommutatorining asosiy farqi?",
+            options: ["MAC-manzillar bilan ishlaydi", "Faqat Wi-Fi signallarini uzatadi", "Faqat fizik ulanishni ta'minlaydi", "IP-manzillar asosida marshrutlashni qo'llab-quvvatlaydi"], correctIndex: 3
+        },
+        {
+            question: "19. HTTP so'rovi yuborilganda ma'lumotlar OSI modeli bo'ylab (jo'natuvchidan) qanday qatlamdan boshlanadi?",
+            options: ["Ilova qatlami", "Transport qatlami", "Tarmoq qatlami", "Jismoniy qatlam"], correctIndex: 0
+        },
+        {
+            question: "20. Quyidagi tavsiflardan qaysi biri Virtualizatsiya tushunchasini eng aniq ifodalaydi?",
+            options: ["Internet orqali resurslarni masofadan boshqarish", "Jismoniy serverlarni birlashtirib, ulardan yagona tarmoq yaratish", "Operatsion tizimni virtual tarzda yangilab borish", "Bitta jismoniy resurs asosida bir nechta mustaqil virtual muhit yaratish"], correctIndex: 3
+        },
+        {
+            question: "21. ITU qanday masalalar bo'yicha muhokama o'tkazadi?",
+            options: ["Faqat kompyuter dasturlari", "Global telekommunikatsiya va radio aloqa", "Elektr energiyasi ta'minoti", "Faqat mobil aloqa"], correctIndex: 1
+        },
+        {
+            question: "22. Qaysi kabel turi uzoq masofalarda eng yuqori tezlikda ma'lumot uzatishni ta'minlaydi?",
+            options: ["O'ralgan juft kabel", "Optik tolali kabel", "Mis kabel", "Koaksial kabel"], correctIndex: 1
+        },
+
+        // ================= TARMOQ-2 =================
+        {
+            file: "Tarmoq asoslari 2-qism",
+            question: "23 (1). OSI modelining nechta qatlami mavjud?",
+            options: ["5", "7", "4", "11"], correctIndex: 1
+        },
+        {
+            question: "24 (2). Kompaniyada videokonferensiya davomida fayl yuklash ishlari tufayli ovoz uzilishi kuzatildi. Qaysi texnologiya buni oldini olishi mumkin?",
+            options: ["VLAN", "IDS", "QoS", "VPN"], correctIndex: 2
+        },
+        {
+            question: "25 (3). Quyidagi DHCP parametrlaridan qaysi biri Internetga chiqish uchun yo'nalishni belgilaydi?",
+            options: ["Subnet mask", "Lease time", "DNS server", "Default Gateway"], correctIndex: 3
+        },
+        {
+            question: "26 (4). Mantiqiy tarmoq chizmasida quyidagi qaysi elementlar odatda ko'rsatiladi?",
+            options: ["Elektr manba ulanishlari", "Antenna pozitsiyasi va signal darajasi", "Qurilmalarning jismoniy joylashuvi va kabel yo'nalishlari", "IP-manzillar, marshrutlash yo'nalishlari va VLAN'lar"], correctIndex: 3
+        },
+        {
+            question: "27 (5). traceroute/tracert qanday maqsadda ishlatiladi?",
+            options: ["Paketning tarmoq bo'ylab o'tish yo'lini ko'rsatadi.", "DHCP xizmatini faollashtiradi.", "Paketlar yo'nalishini aniqlaydi.", "Faqat TCP portlarini tekshiradi."], correctIndex: 0
+        },
+        {
+            question: "28 (6). Agar siz katta tijorat markazi uchun Wi-Fi qamrov zonasini loyihalashtirmoqchi bo'lsangiz, qaysi antenna turini tanlashingiz kerak?",
+            options: ["Parabolik", "Patch antennasi", "Umumyo'naltirilgan", "Yo'naltirilgan"], correctIndex: 2
+        },
+        {
+            question: "29 (7). Qaysi turdagi diagramma ma'lumotlar yo'nalishlarini ko'rsatish uchun ishlatiladi?",
+            options: ["Geografik diagramma", "Mantiqiy diagramma", "Topologik diagramma", "Fizik diagramma"], correctIndex: 1
+        },
+        {
+            question: "30 (8). Kanallar bilan ishlashda 2.4 GHz diapazonidagi qaysi kanal kombinatsiyasi bir-biriga interferensiyasiz (to'qnashuvsiz) ishlaydi?",
+            options: ["2, 7, 10", "1, 6, 11", "3, 6, 2009", "1, 4, 2008"], correctIndex: 1
+        },
+        {
+            question: "31 (9). IEEE 802.11 standarti qanday chastota diapazonlari bilan ishlaydi?",
+            options: ["5 GHz va 7 GHz", "3.5 GHz va 6 GHz", "1.2 GHz va 2.4 GHz", "2.4 GHz va 5 GHz"], correctIndex: 3
+        },
+        {
+            question: "32 (10). Switch bilan hub o'rtasidagi farq:",
+            options: ["Hub barcha portlarga yuboradi, switch esa faqat kerakligiga", "Switch domenlarni tarjima qiladi", "Ikkalasi ham MAC bo'yicha ishlaydi", "Hub MAC, switch IP bo'yicha ishlaydi"], correctIndex: 0
+        },
+        {
+            question: "33 (11). Qaysi qurilmalar WLAN'ga ulanadi?",
+            options: ["Faqat kompyuterlar", "Faqat mobil telefonlar", "Kompyuterlar, noutbuklar, smartfonlar va IoT qurilmalari", "Faqat printerlar"], correctIndex: 2
+        },
+        {
+            question: "34 (12). Quyidagi holatlardan qaysi biri tarmoqdagi inkapsulyatsiya jarayonini eng yaxshi tushuntiradi?",
+            options: ["Xatni konvertga solib, manzil va indeksni yozib, uni jo'natish", "Internetdan fayl yuklab olish jarayonini boshlash", "Xatni ochib, ichidagi matnni o'qish", "Telefon qo'ng'irog'ida birinchi bo'lib salomlashish"], correctIndex: 0
+        },
+        {
+            question: "35 (13). Quyidagilardan qaysi biri Internet qatlamida ishlatiladigan asosiy protokol?",
+            options: ["HTTP", "IP", "TCP", "DNS"], correctIndex: 1
+        },
+        {
+            question: "36 (14). Kichik ofis va uy uchun yechim qaysi arxitekturaga xos?",
+            options: ["Spine-Leaf", "3-Tier", "SOHO", "Data Center"], correctIndex: 2
+        },
+        {
+            question: "37 (15). Virtualizatsiya texnologiyasi dasturlariga qaysilar kiradi?",
+            options: ["Virtual Box va VMware Workstation", "Faqat Proxmox", "Faqat VMware ESXi", "Hech qaysi"], correctIndex: 0
+        },
+        {
+            question: "38 (16). Qaysi vosita Huawei uskunalari asosida tarmoq simulyatsiyasini yaratishga imkon beradi?",
+            options: ["NetSupport School", "Wireshark", "GNS3", "eNSP"], correctIndex: 3
+        },
+        {
+            question: "39 (17). Quyidagilardan qaysi biri Jismoniy topologiya diagrammasi (Physical Topology) uchun xos emas?",
+            options: ["Qurilmalarning joylashuvi", "Serverlarning kabinetdagi aniq joyi", "Ulanish nuqtalari va kabel yo'nalishlari", "IP-manzillar va routing yo'nalishlari"], correctIndex: 3
+        },
+        {
+            question: "40 (18). Quyidagi protokollardan qaysi biri domen nomlarini IP manzillarga aylantirish uchun ishlatiladi?",
+            options: ["SMTP", "DNS", "HTTP", "FTP"], correctIndex: 1
+        },
+        {
+            question: "41 (19). Quyidagi qaysi protokollar transport qatlamida ishlaydi?",
+            options: ["HTTP va IP", "UDP va TCP", "Faqat IP", "DNS va FTP"], correctIndex: 1
+        },
+        {
+            question: "42 (20). Qaysi qurilma tarmoqlar o'rtasida ma'lumotlar oqimini boshqaradi?",
+            options: ["Kommutator", "Router", "Kirish nuqtasi", "Server"], correctIndex: 1
+        },
+        {
+            question: "43 (21). OSI modelida “Bitlar” qaysi qatlamga tegishli?",
+            options: ["Jismoniy", "Transport", "Kanal", "Tarmoq"], correctIndex: 0
+        },
+        {
+            question: "44 (22). GNS3’dan foydalanishda quyidagi qaysi afzallik to'g'ri?",
+            options: ["Faqat Cisco qurilmalari ishlaydi", "Real va virtual qurilmalarni birlashtirish mumkin", "Faqat bulutli muhitda ishlaydi", "Uskunalarni boshqarish faqat buyruq qatori orqali amalga oshadi"], correctIndex: 1
+        },
+
+        // ================= TARMOQ-3 =================
+        {
+            file: "Tarmoq asoslari 3-qism",
+            question: "45 (1). IEEE 802.11 standarti qaysi texnologiya uchun ishlatiladi?",
+            options: ["Wi-Fi", "DSL", "Ethernet", "Bluetooth"], correctIndex: 0
+        },
+        {
+            question: "46 (2). IETF qanday maqsadlarda ishlaydi?",
+            options: ["Internet protokollarini ishlab chiqish va takomillashtirish", "Energiya samaradorligini oshirish", "Mobil qurilmalar uchun standartlar ishlab chiqish", "Kompyuter dasturlari uchun sertifikatlar berish"], correctIndex: 0
+        },
+        {
+            question: "47 (3). Trafikni tinglash jarayonida qanday ma'lumotlarni olish mumkin?",
+            options: ["DNS yozuvlari", "Paketlarning manba va manzil manzillari, protokollar va ma'lumotlar", "Faqat MAC manzil", "Faqat IP manzil"], correctIndex: 1
+        },
+        {
+            question: "48 (4). Fault tolerance (xato bardoshliligi) nimani anglatadi?",
+            options: ["Tarmoq tezligini oshirish", "Tarmoqqa yangi qurilmalarni qo'shish", "Nosozlik yuzaga kelganda tarmoqning ishlashda davom etishi", "Tarmoqda ma'lumotlarni shifrlash"], correctIndex: 2
+        },
+        {
+            question: "49 (5). AP bilan bog'lanish jarayoni qanday ataladi?",
+            options: ["Xizmat ko'rsatish", "Assotsiatsiya", "Ruxsatnoma", "Raqamli aloqa"], correctIndex: 1
+        },
+        {
+            question: "50 (6). QoS (xizmatlar sifati) nimani ta'minlaydi?",
+            options: ["Tarmoq xavfsizligini oshiradi", "Muayyan ma'lumotlarga yuqori ustuvorlik beradi", "Qurilmalar sonini cheklaydi", "Tarmoqda xato bardoshliligini oshiradi"], correctIndex: 1
+        },
+        {
+            question: "51 (7). Quyidagilardan qaysi biri DHCP serverning asosiy vazifasi?",
+            options: ["Domen nomlarini tarjima qilish", "Tarmoqni monitoring qilish", "IP manzillarni avtomatik taqsimlash", "Paketlarni shifrlash"], correctIndex: 2
+        },
+        {
+            question: "52 (8). Quyidagi funksiyalardan qaysi biri WLAN Controller’ga xos emas?",
+            options: ["Yuklamani balanslash", "Tarmoqdagi DHCP IP-manzillarini taqsimlash", "Kirish nuqtalarini markaziy boshqarish", "Radio parametrlarini avtomatik sozlash"], correctIndex: 1
+        },
+        {
+            question: "53 (9). Internet protokollarini ishlab chiqish qaysi tashkilotning asosiy faoliyati hisoblanadi?",
+            options: ["IEEE", "ITU-T", "IETF", "ISO"], correctIndex: 2
+        },
+        {
+            question: "54 (10). Protokol tarmoqda qanday vazifalarni bajaradi?",
+            options: ["Faqat ma'lumotlarni saqlaydi", "Foydalanuvchi interfeysini boshqaradi", "Har qanday texnik muammolarni hal qiladi", "Ma'lumotlarni uzatish va qabul qilish jarayonlarini tartibga soladi"], correctIndex: 3
+        },
+        {
+            question: "55 (11). Paketlarni ushlash nima?",
+            options: ["Internetdan yuklab olish", "Tarmoq qurilmalarini yangilash", "Tarmoqni sozlash", "Tarmoq bo'ylab uzatilayotgan ma'lumotlarni ushlash"], correctIndex: 3
+        },
+        {
+            question: "56 (12). 2.4 GHz chastota diapazonida necha ta kanal mavjud?",
+            options: ["14", "7", "11", "13"], correctIndex: 0
+        },
+        {
+            question: "57 (13). nslookup dasturi nima uchun ishlatiladi?",
+            options: ["NAT ni o'rnatish uchun.", "Tarmoqdagi uzilishlarni aniqlash uchun.", "Tarmoq tezligini o'lchash uchun.", "DNS yozuvlari haqidagi ma'lumotlarni olish uchun."], correctIndex: 3
+        },
+        {
+            question: "58 (14). Maktab tarmog'ida barcha kompyuterlar ishlamoqda, lekin faqat bitta xonadagi qurilmalar Internetga chiqolmayapti. Eng oqilona birinchi qadam qaysi?",
+            options: ["Router konfiguratsiyasini tekshirish", "Shu xonadagi jismoniy ulanishlarni va switch portlarini tekshirish", "DHCP serverni qayta ishga tushirish", "Internet service provayderga murojaat qilish"], correctIndex: 1
+        },
+        {
+            question: "59 (15). OSI modelining faqat jismoniy qatlamiga tegishli bo'lgan misolni toping:",
+            options: ["Veb-serverga so'rov yuborish", "IP manzillarni belgilash", "Paketlarni marshrutlash", "Optik tolali kabel orqali ma'lumot uzatish"], correctIndex: 3
+        },
+        {
+            question: "60 (16). DHCP serveri qanday vazifani bajaradi?",
+            options: ["Tarmoqdagi xatolarni aniqlash.", "Tarmoq qurilmalariga IP manzillarni avtomatik taqsimlash.", "Paketlarni yo'naltirish.", "DNS ma'lumotlarini keshlash."], correctIndex: 1
+        },
+        {
+            question: "61 (17). Cisco Packet Tracer'da faqat qaysi imkoniyat mavjud emas?",
+            options: ["Topologiya yaratish", "Real uskunalarni bevosita ulash", "Cisco qurilmalari bilan ishlash", "Asosiy tarmoq protokollarini sinash"], correctIndex: 1
+        },
+        {
+            question: "62 (18). Kompaniyada tez-tez videokonferensiyalar bo'lib o'tadi, ammo so'nggi vaqtlarda ular paytida kechikish va ovoz uzilishi muammolari kuzatilmoqda. Qaysi texnologiyani joriy qilish bu muammoni eng yaxshi hal qiladi?",
+            options: ["VPN ulanish sonini oshirish", "QoS siyosatini joriy qilish", "Firewall portlarini yopish", "VLAN yaratish"], correctIndex: 1
+        },
+        {
+            question: "63 (19). Quyidagi tahlil vositalaridan qaysi biri grafik interfeysga ega emas, lekin tarmoq trafikini ushlay oladi?",
+            options: ["Tcpdump", "Cisco Packet Tracer", "Wireshark", "NetSupport"], correctIndex: 0
+        },
+        {
+            question: "64 (20). Quyidagilardan qaysi biri ipconfig / ifconfig vositasining natijasida olinadigan ma'lumot emas?",
+            options: ["Default Gateway", "Faol portlar ro'yxati", "DNS server manzili", "IP manzili"], correctIndex: 1
+        },
+        {
+            question: "65 (21). Qurilmalar Wi-Fi tarmog'ida to'qnashuv ehtimolini qanday kamaytiradi?",
+            options: ["NAT orqali", "CSMA/CD orqali", "ICMP orqali", "CSMA/CA orqali"], correctIndex: 3
+        },
+        {
+            question: "66 (22). Tashkilot yangi filial qo'shmoqchi, lekin mavjud tarmoq konfiguratsiyasini butunlay o'zgartirmasdan qo'shish kerak. Qaysi jihat bunga imkon beradi?",
+            options: ["Security", "QoS", "Fault tolerance", "Scalability"], correctIndex: 3
+        }
+    ];
+
+    const startBtn = document.getElementById('start-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionsContainer = document.getElementById('questions-container');
+    const scoreText = document.getElementById('score-text');
+
+    startBtn.addEventListener('click', () => {
+        startScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        renderQuestions();
+    });
+
+    function renderQuestions() {
+        questionsContainer.innerHTML = ''; 
+        
+        let currentFile = "";
+
+        questionsData.forEach((q, qIndex) => {
+            // Разделитель для разных частей (документов)
+            if (q.file && q.file !== currentFile) {
+                currentFile = q.file;
+                const separator = document.createElement('div');
+                separator.className = 'file-separator';
+                separator.textContent = currentFile;
+                questionsContainer.appendChild(separator);
+            }
+
+            const questionBlock = document.createElement('div');
+            questionBlock.className = 'question-card';
+
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.textContent = q.question;
+            questionBlock.appendChild(title);
+
+            q.options.forEach((option, optIndex) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `question_${qIndex}`;
+                radio.value = optIndex;
+
+                label.appendChild(radio);
+                label.appendChild(document.createTextNode(option));
+                questionBlock.appendChild(label);
+            });
+
+            questionsContainer.appendChild(questionBlock);
+        });
+    }
+
+    submitBtn.addEventListener('click', () => {
+        let score = 0;
+
+        questionsData.forEach((q, qIndex) => {
+            const selectedOption = document.querySelector(`input[name="question_${qIndex}"]:checked`);
+            if (selectedOption) {
+                const selectedValue = parseInt(selectedOption.value);
+                if (selectedValue === q.correctIndex) {
+                    score++;
+                }
+            }
+        });
+
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+        scoreText.textContent = `Sizning natijangiz: 66 ta savoldan ${score} ta to'g'ri!`;
+    });
+</script>
+
+</body>
+</html>
